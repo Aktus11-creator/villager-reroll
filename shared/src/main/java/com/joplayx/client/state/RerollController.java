@@ -109,6 +109,21 @@ public class RerollController {
     private void setState(RerollState next, String key, int ticks, Object... args) {
         state = next; statusKey = key; statusArgs = args; delay = ticks;
     }
+    // sneak-place:start
+    // Place while sneaking, like a shift-click, so the block it's placed against doesn't open its GUI.
+    private static void placeSneaking(Minecraft client, LocalPlayer player, BlockHitResult hit) {
+        net.minecraft.world.entity.player.Input keys = player.input.keyPresses;
+        net.minecraft.world.entity.player.Input sneak = new net.minecraft.world.entity.player.Input(
+                keys.forward(), keys.backward(), keys.left(), keys.right(), keys.jump(), true, keys.sprint());
+        player.input.keyPresses = sneak;
+        player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerInputPacket(sneak));
+        try { client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit); }
+        finally {
+            player.input.keyPresses = keys;
+            player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerInputPacket(keys));
+        }
+    }
+    // sneak-place:end
     private Villager target(ClientLevel level) {
         var entity = level.getEntity(targetEntityId);
         return entity instanceof Villager v && v.isAlive() && v.getUUID().equals(targetUuid) ? v : null;
@@ -177,7 +192,7 @@ public class RerollController {
                         pause(client, "error.no_lecterns", workstation.block.getName()); return;
                     }
                     HotbarUtil.selectItem(player, workstation.block.asItem());
-                    client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND,
+                    placeSneaking(client, player,
                             new BlockHitResult(Vec3.atBottomCenterOf(workstationPos), Direction.UP, workstationPos.below(), false));
                 }
                 waitTicks = 0;

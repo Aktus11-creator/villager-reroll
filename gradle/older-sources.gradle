@@ -54,6 +54,17 @@ ext.translateOlderSource = { String source, String game ->
             .replaceAll(/(?m)^\s*ScreenMouseEvents.allowMouseDrag\(screen\)[^\r\n]*\r?\n/, '')
     }
     if(game in ['1.20.1','1.21.1']) {
+        // Before 1.21.2 sneaking is sent with shift-key command packets, not player input packets.
+        text=text.replaceAll(/(?s)\/\/ sneak-place:start.*?\/\/ sneak-place:end/, '''private static void placeSneaking(Minecraft client, LocalPlayer player, BlockHitResult hit) {
+        boolean held = player.input.shiftKeyDown;
+        player.input.shiftKeyDown = true;
+        if (!held) player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY));
+        try { client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit); }
+        finally {
+            player.input.shiftKeyDown = held;
+            if (!held) player.connection.send(new net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket(player, net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY));
+        }
+    }''')
         text=text.replace('.scrollAmount()', '.getScrollAmount()').replace('.getVillagerData().level()', '.getVillagerData().getLevel()')
             .replaceAll(/v.getVillagerData\(\).profession\(\).unwrapKey\(\).map\(k\s*->\s*k.location\(\).getPath\(\)\).orElse\(""\)/, 'net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().getProfession()).getPath()')
             .replace('.getToastManager()', '.getToasts()').replace('BuiltInRegistries.ITEM.getValue(', 'BuiltInRegistries.ITEM.get(')
