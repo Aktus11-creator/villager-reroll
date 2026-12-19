@@ -3,7 +3,8 @@
 	"package": "com.joplayx.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"MerchantOffersPacketMixin"
+		"MerchantOffersPacketMixin",
+		"MinecraftFrameMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

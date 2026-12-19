@@ -25,7 +25,7 @@ public class RerollController {
     private ClientLevel sessionWorld;
     private UUID targetUuid;
     private int targetEntityId = -1;
-    private int delay, waitTicks, breakTicks;
+    private int delay, waitTicks, breakTicks, aimTicks;
     private String lastTradeDescription = "", lastOfferSeen = "";
     private List<TradeUtil.TargetStatus> lastStatuses = List.of();
     private Workstation workstation = Workstation.LECTERN;
@@ -58,6 +58,7 @@ public class RerollController {
         targetUuid = null;
         targetEntityId = -1;
         OffersStore.clear();
+        CameraAim.stop();
     }
     public void newSession(Minecraft client) {
         if (client.gameMode != null) client.gameMode.stopDestroyBlock();
@@ -103,12 +104,15 @@ public class RerollController {
     private void pause(Minecraft client, String key, Object... args) {
         if (client.gameMode != null) client.gameMode.stopDestroyBlock();
         OffersStore.clear();
+        CameraAim.stop();
         setState(RerollState.PAUSED, key, 0, args);
         if (client.player != null) client.player.sendSystemMessage(Text.tr("chat.stopped", Text.tr(key, args)));
     }
     private void setState(RerollState next, String key, int ticks, Object... args) {
-        state = next; statusKey = key; statusArgs = args; delay = ticks;
+        state = next; statusKey = key; statusArgs = args; delay = ticks; aimTicks = 0;
     }
+    // Wait for the camera to land on what it's turning to, but never more than 2 seconds.
+    private boolean aimed() { return CameraAim.onTarget() || ++aimTicks > 40; }
     // sneak-place:start
     // Place while sneaking, like a shift-click, so the block it's placed against doesn't open its GUI.
     private static void placeSneaking(Minecraft client, LocalPlayer player, BlockHitResult hit) {
@@ -174,6 +178,7 @@ public class RerollController {
                 if(v!=null&&!player.isWithinEntityInteractionRange(v,0)){pause(client,"help.villager_reach");return;}
                 if (v == null) { pause(client, "error.no_villager"); return; }
                 targetUuid = v.getUUID(); targetEntityId = v.getId();
+                CameraAim.aimAt(v);
                 if (!level.getBlockState(workstationPos).isAir() && !level.getBlockState(workstationPos).is(workstation.block)) {
                     pause(client, "error.position_blocked"); return;
                 }
@@ -192,6 +197,8 @@ public class RerollController {
                         pause(client, "error.no_lecterns", workstation.block.getName()); return;
                     }
                     HotbarUtil.selectItem(player, workstation.block.asItem());
+                    CameraAim.aimAt(workstationPos);
+                    if (!aimed()) return;
                     placeSneaking(client, player,
                             new BlockHitResult(Vec3.atBottomCenterOf(workstationPos), Direction.UP, workstationPos.below(), false));
                 }
@@ -199,15 +206,18 @@ public class RerollController {
                 setState(RerollState.WAIT_FOR_PROFESSION, "status.waiting_for_librarian", 20);
             }
             case WAIT_FOR_PROFESSION -> {
+                CameraAim.aimAt(target(level));
                 if (profession(target(level)).equals(workstation.profession)
                         && level.getBlockState(workstationPos).is(workstation.block)) {
                     setState(RerollState.OPEN_VILLAGER, "status.librarian_found", 10);
                 } else if (++waitTicks >= 200) pause(client, "status.profession_timeout");
             }
             case OPEN_VILLAGER -> {
-                OffersStore.clear(); // Never evaluate offers left over from the previous reroll.
                 var v = target(level);
                 if(!player.isWithinEntityInteractionRange(v,0)){pause(client,"help.villager_reach");return;}
+                CameraAim.aimAt(v);
+                if (!aimed()) return;
+                OffersStore.clear(); // Never evaluate offers left over from the previous reroll.
                 client.gameMode.interact(player, v, new EntityHitResult(v), InteractionHand.MAIN_HAND);
                 waitTicks = 0;
                 setState(RerollState.WAIT_FOR_SCREEN, "status.waiting_for_screen", 2);
@@ -226,6 +236,7 @@ public class RerollController {
                 lastStatuses = result.statuses(); lastOfferSeen = result.lastOfferSeen();
                 if (result.anyFound()) {
                     client.gameMode.stopDestroyBlock();
+                    CameraAim.stop();
                     setState(RerollState.FOUND, "status.found", 0, result.matches().getFirst().description());
                     for (var match : result.matches()) {
                         var offer = match.offer();
@@ -248,6 +259,7 @@ public class RerollController {
             case CLOSE_SCREEN -> {
                 if (player.containerMenu instanceof MerchantMenu) player.closeContainer();
                 OffersStore.clear();
+                CameraAim.aimAt(workstationPos);
                 setState(RerollState.WAIT_AFTER_CLOSE, "status.waiting_before_break", cfg.closeDelayTicks);
             }
             case WAIT_AFTER_CLOSE -> {
@@ -264,6 +276,8 @@ public class RerollController {
                 }
                 // Never destroy a replacement block placed by another player.
                 if (!level.getBlockState(workstationPos).is(workstation.block)) { pause(client, "error.position_blocked"); return; }
+                CameraAim.aimAt(workstationPos);
+                if (breakTicks == 0 && !aimed()) return;
                 if (breakTicks++ == 0) {
                     if (!HotbarUtil.selectBestTool(player, level.getBlockState(workstationPos))) {
                         pause(client, "error.no_safe_tool", workstation.block.getName()); return;
