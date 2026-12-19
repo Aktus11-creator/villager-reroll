@@ -21,8 +21,11 @@ public final class TradeUtil {
             for (var entry : EnchantmentHelper.getEnchantmentsForCrafting(result).entrySet()) {
                 entry.getKey().unwrapKey().ifPresent(key -> enchantments.put(key.identifier().toString(), entry.getIntValue()));
             }
-            seen.add(new TradeMatcher.Offer(id(result), result.getCount(), id(offer.getCostA()),
-                    offer.getCostA().getCount(), id(offer.getCostB()), offer.getCostB().getCount(), enchantments));
+            // getCostA is what you'd pay now: the base price adjusted by reputation (gossip, curing,
+            // Hero of the Village) and demand. The base price ignores those.
+            var price = cfg.compareBasePrice ? offer.getBaseCostA() : offer.getCostA();
+            seen.add(new TradeMatcher.Offer(id(result), result.getCount(), id(price),
+                    price.getCount(), id(offer.getCostB()), offer.getCostB().getCount(), enchantments));
         }
         List<Match> matches = new ArrayList<>();
         List<TargetStatus> statuses = new ArrayList<>();

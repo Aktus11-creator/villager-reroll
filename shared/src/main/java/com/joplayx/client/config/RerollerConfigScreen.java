@@ -144,6 +144,12 @@ public class RerollerConfigScreen {
                                 .build()
                         )
 
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.translatable(VillagerRerollClient.PREFIX + "option.base_price"))
+                                .description(OptionDescription.of(Component.translatable(VillagerRerollClient.PREFIX + "option.base_price.desc")))
+                                .binding(false, () -> cfg.compareBasePrice, value -> cfg.compareBasePrice = value)
+                                .controller(TickBoxControllerBuilder::create).build())
+
                         .build()
                 )
 

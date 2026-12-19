@@ -88,6 +88,9 @@ public class RerollerConfig {
         public int closeDelayTicks = 20;
         public int retryDelayTicks = 40;
 
+        // Compare price limits with the villager's base price, ignoring reputation and demand.
+        public boolean compareBasePrice = false;
+
         // Human-like camera and idle steps. Singleplayer only unless a code unlocks the server.
         public boolean humanlike = true;
         public String unlockCodes = "";

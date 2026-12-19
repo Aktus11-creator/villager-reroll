@@ -253,5 +253,7 @@
   "villager-reroll.option.unlock_codes.desc": "Paste a code here to allow human-like movement on one server. A code only works for the server and player name it was made for. Codes are only given out with the server owner's permission. Separate several codes with spaces.",
   "villager-reroll.chat.humanlike_singleplayer": "[Reroller] Human-like camera and steps are on. This mod is meant for singleplayer; on servers it needs the owner's permission.",
   "villager-reroll.chat.humanlike_unlocked": "[Reroller] Unlock code accepted for this server. Only use it with the server owner's permission.",
-  "villager-reroll.chat.humanlike_locked": "[Reroller] Human-like camera and steps are off on servers without an unlock code, which needs the server owner's permission. Rerolling still works."
+  "villager-reroll.chat.humanlike_locked": "[Reroller] Human-like camera and steps are off on servers without an unlock code, which needs the server owner's permission. Rerolling still works.",
+  "villager-reroll.option.base_price": "Compare base price",
+  "villager-reroll.option.base_price.desc": "Off: price limits use what you'd pay now, including reputation (higher after bad gossip, lower after curing or Hero of the Village). On: they use the villager's base price and ignore reputation. Found and best prices are then saved as base prices too."
 }
