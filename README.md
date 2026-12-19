@@ -45,6 +45,16 @@ For release upload settings and confusing Fabric version errors, see [PUBLISHING
 
 Only unlocked novice trades can be rerolled. Automatic workstation pairing uses nearby candidates; the client cannot prove a multiplayer villager's jobsite ownership. Custom searches remain available for servers with modified trades.
 
+## Singleplayer only
+
+**This mod is meant for singleplayer.** Automating trades breaks the rules of many servers. Only use it on a server if its owner has said you may.
+
+While rerolling, the mod turns the camera like a person would (varied speed, slight misses and corrections, a small tremor, the odd glance away) and takes small idle steps back and forth. This human-like movement is on in singleplayer and **off on servers**. Rerolling itself still works on servers, just without it. You can turn it off completely under Settings > Human-like movement.
+
+To use the human-like movement on a server, you need an unlock code. Codes are only given out once the server's owner has given permission. A code only works for the one server address and player name it was made for. Paste it into Settings > Human-like movement > Multiplayer unlock codes.
+
+For the maintainer: make your key pair once with `java tools/unlock-codes/UnlockCodes.java keygen` and put the printed public key in `MultiplayerUnlock.java`. Then make each code with `java tools/unlock-codes/UnlockCodes.java sign <server address> <player name>`. The private key is stored in `%USERPROFILE%\.villager-reroll-unlock\private.key`. Never commit or share it, and keep a backup.
+
 ## Open in IntelliJ
 
 Open this folder as a Gradle project and select **JDK 25 or newer** for the Gradle JVM. Reload the Gradle project after changing the build configuration. The root project coordinates builds. Every Minecraft release, including 26.3, has its own `mc...` module under `versions/`.

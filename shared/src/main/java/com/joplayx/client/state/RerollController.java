@@ -21,7 +21,7 @@ public class RerollController {
     private String statusKey = "status.idle";
     private Object[] statusArgs = {};
     private final SessionStats stats = new SessionStats();
-    private boolean sessionStarted;
+    private boolean sessionStarted, noticeShown;
     private ClientLevel sessionWorld;
     private UUID targetUuid;
     private int targetEntityId = -1;
@@ -59,6 +59,8 @@ public class RerollController {
         targetEntityId = -1;
         OffersStore.clear();
         CameraAim.stop();
+        IdleSteps.stop();
+        noticeShown = false;
     }
     public void newSession(Minecraft client) {
         if (client.gameMode != null) client.gameMode.stopDestroyBlock();
@@ -99,12 +101,19 @@ public class RerollController {
         OffersStore.clear();
         waitTicks = 0; breakTicks = 0;
         if (client.player.containerMenu instanceof MerchantMenu) client.player.closeContainer();
+        IdleSteps.start(client.player.position());
+        if (!noticeShown && cfg.humanlike) {
+            noticeShown = true;
+            client.player.sendSystemMessage(Text.tr(client.hasSingleplayerServer() ? "chat.humanlike_singleplayer"
+                    : CameraAim.allowed() ? "chat.humanlike_unlocked" : "chat.humanlike_locked"));
+        }
         setState(RerollState.PRE_CHECK, "session.resuming", 2);
     }
     private void pause(Minecraft client, String key, Object... args) {
         if (client.gameMode != null) client.gameMode.stopDestroyBlock();
         OffersStore.clear();
         CameraAim.stop();
+        IdleSteps.stop();
         setState(RerollState.PAUSED, key, 0, args);
         if (client.player != null) client.player.sendSystemMessage(Text.tr("chat.stopped", Text.tr(key, args)));
     }
@@ -157,6 +166,11 @@ public class RerollController {
         var screen = client.gui.screen();
         if (screen != null && !(screen instanceof net.minecraft.client.gui.screens.inventory.MerchantScreen)) { pause(client, "session.menu_open"); return; }
         stats.tick();
+        // Waiting states: the camera may wander and the player may fidget.
+        boolean relaxed = state == RerollState.WAIT_FOR_PROFESSION || state == RerollState.WAIT_AFTER_CLOSE
+                || state == RerollState.WAIT_BEFORE_RETRY;
+        CameraAim.relaxed(relaxed);
+        IdleSteps.tick(client, relaxed);
         if (delay > 0) { delay--; return; }
         var player = client.player;
         var level = client.level;
@@ -237,6 +251,7 @@ public class RerollController {
                 if (result.anyFound()) {
                     client.gameMode.stopDestroyBlock();
                     CameraAim.stop();
+                    IdleSteps.stop();
                     setState(RerollState.FOUND, "status.found", 0, result.matches().getFirst().description());
                     for (var match : result.matches()) {
                         var offer = match.offer();

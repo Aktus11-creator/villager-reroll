@@ -36,6 +36,7 @@ public class RerollerConfig {
                 instance.hudScaleX = com.joplayx.client.hud.RerollerHud.validScale(instance.hudScaleX);
                 instance.hudScaleY = com.joplayx.client.hud.RerollerHud.validScale(instance.hudScaleY);
                 if (instance.workstation == null) instance.workstation = "lectern";
+                if (instance.unlockCodes == null) instance.unlockCodes = "";
                 if (instance.wishlists == null) instance.wishlists = new ArrayList<>();
                 instance.wishlists.removeIf(p -> p == null || p.targets == null || p.name == null);
                 VillagerReroll.LOGGER.info("[Reroller] Config loaded.");
@@ -86,6 +87,10 @@ public class RerollerConfig {
         // Timing
         public int closeDelayTicks = 20;
         public int retryDelayTicks = 40;
+
+        // Human-like camera and idle steps. Singleplayer only unless a code unlocks the server.
+        public boolean humanlike = true;
+        public String unlockCodes = "";
 
         // Display
         public boolean hudEnabled = true;

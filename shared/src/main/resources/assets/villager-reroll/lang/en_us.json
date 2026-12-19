@@ -244,5 +244,14 @@
   "villager-reroll.hud.axis_height": "Adjust: Height",
   "villager-reroll.hud.not_found": "Not found",
   "villager-reroll.hud.best_short": "Best %s",
-  "villager-reroll.hud.limit_short": "Max %s"
+  "villager-reroll.hud.limit_short": "Max %s",
+  "villager-reroll.category.humanlike": "Human-like movement",
+  "villager-reroll.category.humanlike.tooltip": "Smooth, varied camera turns and small idle steps while rerolling. Singleplayer only: on a server they need an unlock code, given out only with the server owner's permission.",
+  "villager-reroll.option.humanlike": "Human-like camera and steps",
+  "villager-reroll.option.humanlike.desc": "Turns the camera like a hand on a mouse and takes the odd small step while waiting. Works in singleplayer. On servers it stays off unless an unlock code below matches that server.",
+  "villager-reroll.option.unlock_codes": "Multiplayer unlock codes",
+  "villager-reroll.option.unlock_codes.desc": "Paste a code here to allow human-like movement on one server. A code only works for the server and player name it was made for. Codes are only given out with the server owner's permission. Separate several codes with spaces.",
+  "villager-reroll.chat.humanlike_singleplayer": "[Reroller] Human-like camera and steps are on. This mod is meant for singleplayer; on servers it needs the owner's permission.",
+  "villager-reroll.chat.humanlike_unlocked": "[Reroller] Unlock code accepted for this server. Only use it with the server owner's permission.",
+  "villager-reroll.chat.humanlike_locked": "[Reroller] Human-like camera and steps are off on servers without an unlock code, which needs the server owner's permission. Rerolling still works."
 }

@@ -3,6 +3,7 @@ package com.joplayx.client.config;
 import dev.isxander.yacl3.api.*;
 import dev.isxander.yacl3.api.controller.IntegerFieldControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
+import dev.isxander.yacl3.api.controller.StringControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import com.joplayx.client.VillagerRerollClient;
 import net.minecraft.client.Minecraft;
@@ -142,6 +143,28 @@ public class RerollerConfigScreen {
                                 .controller(opt -> IntegerSliderControllerBuilder.create(opt).range(10, 200).step(10))
                                 .build()
                         )
+
+                        .build()
+                )
+
+                // -------------------------------------------------------
+                // Human-like movement (singleplayer only unless unlocked)
+                // -------------------------------------------------------
+                .category(ConfigCategory.createBuilder()
+                        .name(Component.translatable(VillagerRerollClient.PREFIX + "category.humanlike"))
+                        .tooltip(Component.translatable(VillagerRerollClient.PREFIX + "category.humanlike.tooltip"))
+
+                        .option(Option.<Boolean>createBuilder()
+                                .name(Component.translatable(VillagerRerollClient.PREFIX + "option.humanlike"))
+                                .description(OptionDescription.of(Component.translatable(VillagerRerollClient.PREFIX + "option.humanlike.desc")))
+                                .binding(true, () -> cfg.humanlike, value -> cfg.humanlike = value)
+                                .controller(TickBoxControllerBuilder::create).build())
+
+                        .option(Option.<String>createBuilder()
+                                .name(Component.translatable(VillagerRerollClient.PREFIX + "option.unlock_codes"))
+                                .description(OptionDescription.of(Component.translatable(VillagerRerollClient.PREFIX + "option.unlock_codes.desc")))
+                                .binding("", () -> cfg.unlockCodes, value -> cfg.unlockCodes = value.trim())
+                                .controller(StringControllerBuilder::create).build())
 
                         .build()
                 )

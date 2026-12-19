@@ -3,7 +3,7 @@
   "id": "villager-reroll",
   "version": "${version}",
   "name": "Villager Trade Reroller",
-  "description": "Search villager trades with saved targets, pause/resume and a compact movable HUD.",
+  "description": "Search villager trades with saved targets, pause/resume and a compact movable HUD. Intended for singleplayer; on servers, only use it with the owner's permission.",
   "authors": [
     "joplayx"
   ],
